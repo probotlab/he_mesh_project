@@ -17,6 +17,7 @@ int main(){
     string word, t, q, filename;
 
     filename = "Demogorgon.obj"; // filename = "Demogorgon.obj";
+    // https://prod-cdn.artec3d.com/content-hub-3dmodels/demogorgon.zip?VersionId=OwM.2TqG2b9XllhxxMLMY56Eh.OoTShH
     file.open(filename.c_str());
 
     vector<float> v; // vector stores double as the numbers are in decimals
