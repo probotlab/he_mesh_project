@@ -16,18 +16,18 @@ int main(){
     fstream file;
     string word, t, q, filename;
 
-    filename = "bunny.obj";
+    filename = "Demogorgon.obj"; // filename = "Demogorgon.obj";
     file.open(filename.c_str());
 
     vector<float> v; // vector stores double as the numbers are in decimals
-    vector<int> f; // for this int works
+    vector<int> f; // for this int works because it doesnt have decimals
     int mode = 0;
 
     while (file >> word){
 
-        if (!word.empty() && word[0] == '#') {
-            string restOfLine;
-            getline(file, restOfLine);
+        if (word.empty() || word[0] == '#' || word == "vt" || word == "mtllib" || word == "o" || word == "usemtl") {
+            string line;
+            getline(file, line);
             continue;
         }
 
@@ -37,7 +37,18 @@ int main(){
         }
         
         else if (word != "v" && word != "f" && mode == 0){
-            v.push_back(std::stof(word)*10);
+            // v.push_back(std::stof(word)*10);
+
+            float magnification = 10.0f;
+            if (filename == "Demogorgon.obj") magnification = 0.01f;
+
+            try {
+                v.push_back(std::stof(word)*magnification); // change here to magnify
+            } 
+            catch (const std::invalid_argument&) {
+                cerr << "Bad float word: " << word << "\n";
+                return 1;
+            }
         }
 
         else if (word == "f"){
@@ -46,6 +57,7 @@ int main(){
         }
 
         else{
+            // read the string, keep only the string part before the /
             f.push_back(std::stoi(word)-1);
         }
 
@@ -76,7 +88,7 @@ int main(){
     // }
 
 
-    InitWindow(1280, 720, "My Triangle");
+    InitWindow(1280, 720, "My Object");
     SetTargetFPS(60);
 
     Camera3D camera = {
@@ -95,28 +107,29 @@ int main(){
             BeginMode3D(camera);
 
                 DrawGrid(10, 1.0f);
+                
 
                 // simply plot points to form a point cloud !!
                 for (size_t i = 0; i < v.size() / 3; i++) {
-                    Vector3 pt = { v[i * 3 + 0], v[i * 3 + 1], v[i * 3 + 2] };
-                    DrawCube(pt, 0.001f, 0.001f, 0.001f, RED);
+                    Vector3 pt = { v[i * 3 + 0],  v[i * 3 + 1],  v[i * 3 + 2] }; // extracting from 1D array
+                    // DrawCube(pt, 0.0001f, 0.0001f, 0.0001f, RED);
+                    // DrawSphere(pt, 0.1f, RED);
                 }
 
                 // simply draw lines using the info from the faces !!
                 for (size_t i = 0; i < f.size() / 3; i++) {
 
-                    int idx0 = f[i * 3 + 0];
+                    int idx0 = f[i * 3 + 0]; 
                     int idx1 = f[i * 3 + 1];
                     int idx2 = f[i * 3 + 2];
 
-                    Vector3 p0 = { v[idx0 * 3 + 0], v[idx0 * 3 + 1], v[idx0 * 3 + 2] };
-                    Vector3 p1 = { v[idx1 * 3 + 0], v[idx1 * 3 + 1], v[idx1 * 3 + 2] };
-                    Vector3 p2 = { v[idx2 * 3 + 0], v[idx2 * 3 + 1], v[idx2 * 3 + 2] };
+                    Vector3 p0 = { v[idx0 * 3 + 0],  v[idx0 * 3 + 1],  v[idx0 * 3 + 2]};
+                    Vector3 p1 = { v[idx1 * 3 + 0],  v[idx1 * 3 + 1],  v[idx1 * 3 + 2]};  // extracting from 1D array
+                    Vector3 p2 = { v[idx2 * 3 + 0],  v[idx2 * 3 + 1],  v[idx2 * 3 + 2]};
 
                     DrawLine3D(p0, p1, RED);
                     DrawLine3D(p1, p2, RED);
                     DrawLine3D(p2, p0, RED);
-
                 }
 
             EndMode3D();
